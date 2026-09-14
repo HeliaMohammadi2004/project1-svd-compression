@@ -1,19 +1,10 @@
-"""
-تست‌های واحد برای svd_utils.py
-اجرا:
-    python -m pytest tests/ -v
-یا به‌صورت مستقیم:
-    python tests/test_svd_utils.py
-"""
-
 import os
 import sys
-
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from svd_utils import (  # noqa: E402
+from svd_utils import (
     compress_channel,
     compress_image,
     compression_ratio_from_k,
@@ -43,9 +34,9 @@ def test_compress_channel_reduces_error_as_k_increases():
         reconstructed, _ = compress_channel(channel, k)
         err = np.linalg.norm(channel - reconstructed)
         errors.append(err)
-    # خطا باید به‌صورت غیرصعودی کاهش پیدا کند
+
     assert all(errors[i] >= errors[i + 1] - 1e-6 for i in range(len(errors) - 1))
-    assert errors[-1] < 1e-6  # k = رتبه کامل => خطای صفر
+    assert errors[-1] < 1e-6
 
 
 def test_max_rank():
@@ -62,9 +53,6 @@ def test_compression_ratio_from_k_monotonic():
 
 
 def test_k_from_compression_percentage_respects_bound():
-    # برای درصدهای خیلی کوچک، k همواره حداقل ۱ است و ممکن است نسبت
-    # واقعیِ حاصل کمی بیشتر از درصد درخواستی شود (چون نمی‌توان از رتبه ۱
-    # پایین‌تر رفت). این رفتار طبیعی و مورد انتظار است.
     m, n = 200, 150
     for pct in [10, 25, 50, 90, 100]:
         k = k_from_compression_percentage(m, n, pct)
@@ -72,7 +60,6 @@ def test_k_from_compression_percentage_respects_bound():
         assert 1 <= k <= min(m, n)
         assert achieved_ratio <= pct + 1e-6
 
-    # حالت مرزی: درصد بسیار کوچک باید حداقل k=1 برگرداند
     k_min = k_from_compression_percentage(m, n, 1)
     assert k_min == 1
 
